@@ -35,4 +35,4 @@ A work inbox is mostly the same few questions. Answering them takes a block of t
 
 - It runs only while the laptop and Docker are on. It is not deployed to a server yet.
 - The Gmail OAuth app is in Testing mode in Google Cloud, so tokens expire every 7 days and need re-consent.
-- The workflow JSON is not in this repository yet. **To add:** exported `workflow.json` with the credentials stripped.
+- **Included:** `workflows/gmail-ai-auto-reply-bot.json` (the bot) and `workflows/error-alert.json` (the error workflow that emails me when a run fails). These are n8n exports you import into your own n8n. They are not a runnable app: every credential was removed before publishing, so you attach your own Gmail, Google Sheets and OpenRouter credentials after importing.
