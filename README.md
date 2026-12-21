@@ -4,6 +4,7 @@ An n8n workflow that reads every new email in a Gmail inbox, decides whether it 
 
 - Live demo page: https://inboxfive.surge.sh
 - Demo video (40 seconds): https://youtu.be/41WWNWWi_Gg
+- The same demo, in this repo: [email-auto-reply-bot-demo.mp4](email-auto-reply-bot-demo.mp4)
 
 ## The problem
 
