@@ -1,0 +1,395 @@
+{
+ "name": "gmail bot",
+ "nodes": [
+  {
+   "parameters": {
+    "pollTimes": {
+     "item": [
+      {
+       "mode": "everyMinute"
+      }
+     ]
+    },
+    "filters": {
+     "q": "-from:mwayl9489@gmail.com -category:promotions -category:social -in:spam  -from:noreply -from:no-reply -from:notification -from:newsletter"
+    }
+   },
+   "type": "n8n-nodes-base.gmailTrigger",
+   "typeVersion": 1.4,
+   "position": [
+    -1184,
+    -336
+   ],
+   "id": "5a1c5007-ef31-4d64-8077-19233de4819f",
+   "name": "Gmail Trigger"
+  },
+  {
+   "parameters": {
+    "promptType": "define",
+    "text": "=You are a professional email assistant. Read the incoming email below and write a short, friendly, helpful reply in the same language the sender used. Write only the reply text, nothing else.\n\nSubject: {{ $json.Subject }}\nFrom: {{ $json.From }}\nBody: {{ $json.snippet }}\n",
+    "hasOutputParser": true,
+    "options": {
+     "systemMessage": "=\nYou are Mohamed's email assistant. Read the email and decide: IGNORE if it is automated, a newsletter, marketing, a notification, or from a no-reply address. Otherwise ALLOW. Write the reply in the sender's language, short and natural, like a busy person wrote it. Never mention AI or that this is automated. Sign as Mohamed. Your entire output must be JSON only, in this shape: {\"decision\": \"ALLOW or IGNORE\", \"reply\": \"reply text or empty\", \"reason\": \"one short reason\"}\n\nIf the customer's email mentions any allergy, allergen, gluten, nuts, dairy, intolerance or any health or safety concern, never confirm that anything is safe. Set decision to REPLY and start the reply with exactly: [ALLERGY - OWNER MUST CHECK] then a polite line saying the owner will personally confirm the ingredients and get back to them.\n"
+    }
+   },
+   "type": "@n8n/n8n-nodes-langchain.agent",
+   "typeVersion": 3.1,
+   "position": [
+    -960,
+    -336
+   ],
+   "id": "29a640b9-e50d-4998-8d3d-3d8927f9bf9a",
+   "name": "AI Agent"
+  },
+  {
+   "parameters": {
+    "modelName": "models/gemini-2.5-computer-use-preview-10-2025",
+    "options": {}
+   },
+   "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+   "typeVersion": 1.2,
+   "position": [
+    -1152,
+    144
+   ],
+   "id": "489cd08d-ec95-4388-ab27-b61bad643d9d",
+   "name": "Google Gemini Chat Model",
+   "notesInFlow": false
+  },
+  {
+   "parameters": {
+    "operation": "append",
+    "documentId": {
+     "__rl": true,
+     "value": "<REDACTED>",
+     "mode": "list",
+     "cachedResultName": "Email Bot Log",
+     "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1l3B6xJ798UO0SUFK5PcS62-946ODqFh3fIzph_Rh31Q/edit?usp=drivesdk"
+    },
+    "sheetName": {
+     "__rl": true,
+     "value": "gid=0",
+     "mode": "list",
+     "cachedResultName": "الورقة1",
+     "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1l3B6xJ798UO0SUFK5PcS62-946ODqFh3fIzph_Rh31Q/edit#gid=0"
+    },
+    "columns": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "Date": "={{ $now }}",
+      "From": "={{ $('Gmail Trigger').item.json.From }}",
+      "Subject": "={{ $('Gmail Trigger').item.json.Subject }}",
+      "Reply": "={{ $('AI Agent').item.json.output }}"
+     },
+     "matchingColumns": [],
+     "schema": [
+      {
+       "id": "Date",
+       "displayName": "Date",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true
+      },
+      {
+       "id": "From",
+       "displayName": "From",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true
+      },
+      {
+       "id": "Subject",
+       "displayName": "Subject",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true
+      },
+      {
+       "id": "Reply",
+       "displayName": "Reply",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true
+      }
+     ],
+     "attemptToConvertTypes": false,
+     "convertFieldsToString": false
+    },
+    "options": {}
+   },
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.7,
+   "position": [
+    0,
+    -240
+   ],
+   "id": "e88aa0f6-b653-4570-ad57-0d78fd7b4216",
+   "name": "Append row in sheet"
+  },
+  {
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "strict",
+      "version": 4
+     },
+     "conditions": [
+      {
+       "id": "bbd1a547-d06b-4fb7-86bc-5f774a158ad5",
+       "leftValue": "= {{ $json.output.decision }} ",
+       "rightValue": "=NO-REPLY",
+       "operator": {
+        "type": "string",
+        "operation": "equals",
+        "name": "filter.operator.equals"
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   },
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.4,
+   "position": [
+    -608,
+    -336
+   ],
+   "id": "5707e04f-02c9-4f06-bafd-59f2f350889e",
+   "name": "If"
+  },
+  {
+   "parameters": {
+    "operation": "append",
+    "documentId": {
+     "__rl": true,
+     "value": "<REDACTED>",
+     "mode": "list",
+     "cachedResultName": "Email Bot Log",
+     "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1l3B6xJ798UO0SUFK5PcS62-946ODqFh3fIzph_Rh31Q/edit?usp=drivesdk"
+    },
+    "sheetName": {
+     "__rl": true,
+     "value": "gid=0",
+     "mode": "list",
+     "cachedResultName": "الورقة1",
+     "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1l3B6xJ798UO0SUFK5PcS62-946ODqFh3fIzph_Rh31Q/edit#gid=0"
+    },
+    "columns": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "Date": "={{ $now }}",
+      "From": "={{ $('Gmail Trigger').item.json.From }}",
+      "Subject": "={{ $('Gmail Trigger').item.json.Subject }}",
+      "Reply": "=skipped\n"
+     },
+     "matchingColumns": [],
+     "schema": [
+      {
+       "id": "Date",
+       "displayName": "Date",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true
+      },
+      {
+       "id": "From",
+       "displayName": "From",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true
+      },
+      {
+       "id": "Subject",
+       "displayName": "Subject",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true
+      },
+      {
+       "id": "Reply",
+       "displayName": "Reply",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true
+      }
+     ],
+     "attemptToConvertTypes": false,
+     "convertFieldsToString": false
+    },
+    "options": {}
+   },
+   "type": "n8n-nodes-base.googleSheets",
+   "typeVersion": 4.7,
+   "position": [
+    -384,
+    -432
+   ],
+   "id": "7507e1bf-7671-4f77-8cc4-07aaab1dd0a3",
+   "name": "Append row in sheet1"
+  },
+  {
+   "parameters": {
+    "jsonSchemaExample": "{\"decision\": \"ALLOW\", \"reply\": \"نص الرد\", \"reason\": \"سبب قصير\"}\n"
+   },
+   "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+   "typeVersion": 1.3,
+   "position": [
+    -768,
+    -112
+   ],
+   "id": "4048e8c5-2649-465e-be54-0ce2de4daab8",
+   "name": "Structured Output Parser"
+  },
+  {
+   "parameters": {
+    "model": "recursive/flint-v1.1:free",
+    "options": {}
+   },
+   "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+   "typeVersion": 1,
+   "position": [
+    -1008,
+    -112
+   ],
+   "id": "87a7a91c-cdd0-4cd1-8a75-7e70011f2d5d",
+   "name": "OpenRouter Chat Model"
+  },
+  {
+   "parameters": {
+    "resource": "draft",
+    "subject": "=Re:  {{ $('Gmail Trigger').item.json.Subject }}",
+    "message": "={{ $json.output.reply }}",
+    "options": {
+     "threadId": "={{ $('Gmail Trigger').item.json.threadId }}",
+     "sendTo": "={{ $('Gmail Trigger').item.json.From }}"
+    }
+   },
+   "type": "n8n-nodes-base.gmail",
+   "typeVersion": 2.2,
+   "position": [
+    -384,
+    -240
+   ],
+   "id": "53c010a2-6b3d-40d8-9a3f-0e78c6fcf558",
+   "name": "Create a draft",
+   "webhookId": "fbc5ffa8-0f9d-4699-b28d-e068abfc5ffc"
+  }
+ ],
+ "pinData": {},
+ "connections": {
+  "Gmail Trigger": {
+   "main": [
+    [
+     {
+      "node": "AI Agent",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Google Gemini Chat Model": {
+   "ai_languageModel": [
+    []
+   ]
+  },
+  "AI Agent": {
+   "main": [
+    [
+     {
+      "node": "If",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "If": {
+   "main": [
+    [
+     {
+      "node": "Append row in sheet1",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Create a draft",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Structured Output Parser": {
+   "ai_outputParser": [
+    [
+     {
+      "node": "AI Agent",
+      "type": "ai_outputParser",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "OpenRouter Chat Model": {
+   "ai_languageModel": [
+    [
+     {
+      "node": "AI Agent",
+      "type": "ai_languageModel",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Create a draft": {
+   "main": [
+    [
+     {
+      "node": "Append row in sheet",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "active": false,
+ "settings": {
+  "executionOrder": "v1",
+  "binaryMode": "separate",
+  "timeSavedMode": "fixed",
+  "callerPolicy": "workflowsFromSameOwner",
+  "availableInMCP": false,
+  "errorWorkflow": "rm1eOU5UMX9bHWcs"
+ },
+ "versionId": "740fe445-2e42-40ee-adfa-7f6421c2ff15",
+ "meta": {
+  "templateCredsSetupCompleted": true,
+  "instanceId": "9b3b962784b4b196414ae238b3b1f10b960175ad39eb72b3db4b8f3354bec5d1"
+ },
+ "nodeGroups": [],
+ "id": "BD2hm9F8wN9Fom3o",
+ "tags": []
+}
