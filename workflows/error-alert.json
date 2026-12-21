@@ -1,0 +1,61 @@
+{
+ "name": "error alert",
+ "nodes": [
+  {
+   "parameters": {},
+   "type": "n8n-nodes-base.errorTrigger",
+   "typeVersion": 1,
+   "position": [
+    -352,
+    -16
+   ],
+   "id": "9fadaab0-91af-4cdc-af06-65e91cf312fa",
+   "name": "Error Trigger"
+  },
+  {
+   "parameters": {
+    "sendTo": "mabdelmotaal365@gmail.com",
+    "subject": "=Error in {{ $json.workflow.name }}",
+    "emailType": "text",
+    "message": "= Workflow: {{ $json.workflow.name }} Failed node: {{ $json.execution.lastNodeExecuted }} Error: {{ $json.execution.error.message }}",
+    "options": {}
+   },
+   "type": "n8n-nodes-base.gmail",
+   "typeVersion": 2.2,
+   "position": [
+    -128,
+    -16
+   ],
+   "id": "b2097561-984d-46e0-bcad-b00a119a03ed",
+   "name": "Send a message",
+   "webhookId": "f68e8fff-2509-4261-bc02-cb15d249f933"
+  }
+ ],
+ "pinData": {},
+ "connections": {
+  "Error Trigger": {
+   "main": [
+    [
+     {
+      "node": "Send a message",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "active": false,
+ "settings": {
+  "executionOrder": "v1",
+  "binaryMode": "separate"
+ },
+ "versionId": "1f26d7b5-b231-4cab-97fa-1ea665df2308",
+ "meta": {
+  "templateCredsSetupCompleted": true,
+  "instanceId": "9b3b962784b4b196414ae238b3b1f10b960175ad39eb72b3db4b8f3354bec5d1"
+ },
+ "nodeGroups": [],
+ "id": "rm1eOU5UMX9bHWcs",
+ "tags": []
+}
